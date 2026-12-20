@@ -1,0 +1,24 @@
+{
+  "name": "screenlingo-chrome-extension",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extensión de Chrome (Manifest V3) para seleccionar cualquier región de una página web, extraer texto con OCR local (Tesseract.js) y traducirlo del inglés al español.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/run-tests.mjs",
+    "zip": "node scripts/package-zip.mjs",
+    "verify": "npm run typecheck && npm run test && npm run build"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "tesseract.js": "^6.0.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.33",
+    "@types/node": "^22.15.3",
+    "esbuild": "^0.25.4",
+    "typescript": "^5.8.3"
+  }
+}

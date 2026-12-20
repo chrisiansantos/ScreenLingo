@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "ScreenLingo",
+  "version": "1.0.0",
+  "description": "Selecciona cualquier región de una página web (estilo Recortes de Windows), extrae texto con OCR local y tradúcelo del inglés al español.",
+  "permissions": ["activeTab", "scripting", "offscreen", "storage"],
+  "host_permissions": [
+    "https://translate.googleapis.com/*",
+    "https://api.mymemory.translated.net/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "ScreenLingo — Capturar y traducir región",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Activar captura y traducción de ScreenLingo"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
