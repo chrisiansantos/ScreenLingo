@@ -17,22 +17,15 @@ const HOST_ID = 'screenlingo-extension-host';
 
 const LOGO_SVG = `
   <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="slGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="#6366F1"/>
-        <stop offset="100%" stop-color="#38BDF8"/>
-      </linearGradient>
-    </defs>
-    <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#slGrad)" fill-opacity="0.2" stroke="url(#slGrad)" stroke-width="1.4"/>
-    <path d="M7 9.5V7.5C7 7.22 7.22 7 7.5 7H9.5M14.5 7H16.5C16.78 7 17 7.22 17 7.5V9.5M17 14.5V16.5C17 16.78 16.78 17 16.5 17H14.5M9.5 17H7.5C7.22 17 7 16.78 7 16.5V14.5" stroke="#7DD3FC" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M9.6 14.2L12 9.2L14.4 14.2M10.4 12.7H13.6" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M9.5 14.5L12 9L14.5 14.5M10.3 12.8H13.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
 `;
 
 const PROVIDER_LABELS: Record<TranslationProvider, string> = {
-  'chrome-local': 'Traducción local (Chrome)',
-  'google-public': 'Traducción: Google Translate',
-  'mymemory-public': 'Traducción: MyMemory',
+  'chrome-local': 'Chrome local',
+  'google-public': 'Google Translate',
+  'mymemory-public': 'MyMemory',
 };
 
 class ScreenLingoController {
@@ -56,6 +49,7 @@ class ScreenLingoController {
   private progressWrapEl: HTMLDivElement | null = null;
   private progressTextEl: HTMLSpanElement | null = null;
   private panelsWrapEl: HTMLDivElement | null = null;
+  private originalDetailsEl: HTMLDetailsElement | null = null;
   private originalTextEl: HTMLDivElement | null = null;
   private translatedTextEl: HTMLDivElement | null = null;
   private translationErrorEl: HTMLDivElement | null = null;
@@ -163,27 +157,34 @@ class ScreenLingoController {
         </div>
 
         <div class="sl-win-body">
-          <div id="sl-panels-wrap" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="sl-panel is-translation">
+          <div id="sl-panels-wrap" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="sl-panel">
               <div class="sl-panel-header">
-                <span class="sl-panel-label">Traducción (Español)</span>
+                <span class="sl-panel-label">Traducción · Español</span>
                 <button class="sl-copy-btn" id="sl-btn-copy-translation" type="button" disabled>
-                  Copiar traducción
+                  Copiar
                 </button>
               </div>
               <div class="sl-text-content" id="sl-translated-text"></div>
               <div class="sl-inline-error hidden" id="sl-translation-error"></div>
             </div>
 
-            <div class="sl-panel">
-              <div class="sl-panel-header">
-                <span class="sl-panel-label">Texto original detectado</span>
+            <details class="sl-original-details" id="sl-original-details">
+              <summary class="sl-original-summary">
+                <span class="sl-summary-left">
+                  <svg class="sl-chevron" viewBox="0 0 16 16" fill="none">
+                    <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span>Texto original</span>
+                </span>
                 <button class="sl-copy-btn" id="sl-btn-copy-original" type="button" disabled>
-                  Copiar original
+                  Copiar
                 </button>
+              </summary>
+              <div class="sl-original-body">
+                <div class="sl-text-content is-secondary" id="sl-original-text"></div>
               </div>
-              <div class="sl-text-content" id="sl-original-text"></div>
-            </div>
+            </details>
           </div>
 
           <div class="sl-empty-card hidden" id="sl-empty-card">
@@ -197,17 +198,14 @@ class ScreenLingoController {
         <footer class="sl-win-footer">
           <div class="sl-actions-row">
             <button class="sl-btn sl-btn-retry" id="sl-btn-retry" type="button" disabled>
-              Repetir traducción
+              Reintentar
             </button>
             <button class="sl-btn sl-btn-primary" id="sl-btn-new-capture" type="button">
               Nueva captura
             </button>
-            <button class="sl-btn" id="sl-btn-close" type="button">
-              Cerrar
-            </button>
           </div>
           <div class="sl-meta-note">
-            <span>OCR 100% local (la imagen no sale de tu navegador)</span>
+            <span>OCR local en tu navegador</span>
             <span id="sl-provider-note"></span>
           </div>
         </footer>
@@ -238,6 +236,7 @@ class ScreenLingoController {
     this.progressWrapEl = shadow.getElementById('sl-progress-wrap') as HTMLDivElement;
     this.progressTextEl = shadow.getElementById('sl-progress-text') as HTMLSpanElement;
     this.panelsWrapEl = shadow.getElementById('sl-panels-wrap') as HTMLDivElement;
+    this.originalDetailsEl = shadow.getElementById('sl-original-details') as HTMLDetailsElement;
     this.originalTextEl = shadow.getElementById('sl-original-text') as HTMLDivElement;
     this.translatedTextEl = shadow.getElementById('sl-translated-text') as HTMLDivElement;
     this.translationErrorEl = shadow.getElementById('sl-translation-error') as HTMLDivElement;
@@ -253,7 +252,6 @@ class ScreenLingoController {
     const toolbar = shadow.getElementById('sl-toolbar');
     const cancelBtn = shadow.getElementById('sl-btn-cancel');
     const closeXBtn = shadow.getElementById('sl-btn-close-x');
-    const closeBtn = shadow.getElementById('sl-btn-close');
     const winHeader = shadow.getElementById('sl-win-header');
 
     toolbar?.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -269,7 +267,6 @@ class ScreenLingoController {
     });
 
     closeXBtn?.addEventListener('click', () => this.closeWindow());
-    closeBtn?.addEventListener('click', () => this.closeWindow());
 
     this.btnNewCapture.addEventListener('click', () => {
       this.startSelection();
@@ -284,15 +281,17 @@ class ScreenLingoController {
       void chrome.runtime.sendMessage(msg);
     });
 
-    this.btnCopyOriginal.addEventListener('click', () => {
+    this.btnCopyOriginal.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
       if (this.latestOriginalText && this.btnCopyOriginal) {
-        void this.copyTextWithFeedback(this.latestOriginalText, this.btnCopyOriginal, 'Copiar original');
+        void this.copyTextWithFeedback(this.latestOriginalText, this.btnCopyOriginal, 'Copiar');
       }
     });
 
     this.btnCopyTranslation.addEventListener('click', () => {
       if (this.latestTranslatedText && this.btnCopyTranslation) {
-        void this.copyTextWithFeedback(this.latestTranslatedText, this.btnCopyTranslation, 'Copiar traducción');
+        void this.copyTextWithFeedback(this.latestTranslatedText, this.btnCopyTranslation, 'Copiar');
       }
     });
 
@@ -594,6 +593,7 @@ class ScreenLingoController {
 
       if (msg.translationError) {
         this.setStatusPill('Solo OCR', 'warn');
+        if (this.originalDetailsEl) this.originalDetailsEl.open = true;
         if (this.translatedTextEl) {
           this.translatedTextEl.textContent = '';
           this.translatedTextEl.classList.add('hidden');
@@ -605,6 +605,7 @@ class ScreenLingoController {
         if (this.providerNoteEl) this.providerNoteEl.textContent = 'Traducción no disponible';
       } else {
         this.setStatusPill('Listo', 'done');
+        if (this.originalDetailsEl) this.originalDetailsEl.open = false;
         this.translationErrorEl?.classList.add('hidden');
         if (this.translatedTextEl) {
           this.translatedTextEl.classList.remove('hidden', 'is-muted');
